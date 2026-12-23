@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://princessglamourhub.com/sitemap.xml
