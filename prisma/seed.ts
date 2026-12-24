@@ -10,7 +10,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { seedLooks } from "./looks-seed";
 
 const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL! }, { schema: process.env.DATABASE_SCHEMA || undefined }),
 });
 
 const N = (naira: number) => naira * 100; // → kobo

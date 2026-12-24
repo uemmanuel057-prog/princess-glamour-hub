@@ -1,0 +1,7 @@
+[build]
+  # After building: fill an empty database with the starter catalogue, then add any missing runway photos.
+  command = "npm run build && npx tsx scripts/seed-if-empty.ts && npx tsx scripts/fill-look-photos.ts"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -11,7 +11,7 @@ import { cropAround, makeLookPhoto } from "../src/lib/look-photo";
 type Pin = { product?: string; label: string; at: [number, number]; zoom: number };
 type Seed = { file: string; title: string; subtitle: string; modelAlt: string; pins: Pin[] };
 
-const LOOKS: Seed[] = [
+export const LOOKS: Seed[] = [
   {
     file: "look-01-gold-sequin-gown.webp",
     title: "Luxury Gown",

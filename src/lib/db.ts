@@ -14,6 +14,10 @@ function createClient() {
     max: Number(process.env.DATABASE_POOL_MAX) || 10,
     // Drop idle connections before poolers (Supabase/PgBouncer) close them under us.
     idleTimeoutMillis: 20_000,
+  }, {
+    // Postgres schema holding the store's tables (default "public"). The hosted store uses "pgh"
+    // so it can share a Supabase database with other apps without clashing.
+    schema: process.env.DATABASE_SCHEMA || undefined,
   });
   return new PrismaClient({ adapter });
 }
