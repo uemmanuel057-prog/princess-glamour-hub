@@ -6,8 +6,8 @@ export const site = {
   description:
     "Accessible luxury fashion in Nigeria: clothing, gowns, bags, shoes, watches and accessories. Nationwide delivery from Bayelsa & Aba.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2349018166066",
-  phones: (process.env.NEXT_PUBLIC_PHONE_NUMBERS || "09018166066,08077446993")
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "2348033859962",
+  phones: (process.env.NEXT_PUBLIC_PHONE_NUMBERS || "08077446993,08033859962")
     .split(",")
     .map((p) => p.trim())
     .filter(Boolean),
@@ -23,13 +23,13 @@ export const site = {
   },
 };
 
-/** 09018166066 → "0901 816 6066" */
+/** 08077446993 → "0807 744 6993" */
 export function formatPhone(p: string) {
   const d = p.replace(/\D/g, "");
   return d.length === 11 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p;
 }
 
-/** 09018166066 → "+2349018166066" for tel: links */
+/** 08077446993 → "+2348077446993" for tel: links */
 export function telHref(p: string) {
   const d = p.replace(/\D/g, "");
   return d.startsWith("0") ? `tel:+234${d.slice(1)}` : `tel:+${d}`;

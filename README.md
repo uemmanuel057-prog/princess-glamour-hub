@@ -53,7 +53,7 @@ Deploy to Vercel: import the `store` folder, add the same env vars, build comman
 - [ ] Optional automation: set `MONIEPOINT_TRANSFER_WEBHOOK_SECRET` and POST a signed payload (format in `api/webhooks/moniepoint-transfer/route.ts`).
 
 **WhatsApp deep links**
-- [ ] On the product page, "Order on WhatsApp" opens chat 2349018166066 with the product, option, quantity, price and link.
+- [ ] On the product page, "Order on WhatsApp" opens chat 2348033859962 with the product, option, quantity, price and link.
 - [ ] Cart drawer and checkout open WhatsApp with every line, the subtotal and the note.
 - [ ] Change the number via `NEXT_PUBLIC_WHATSAPP_NUMBER` and rebuild.
 

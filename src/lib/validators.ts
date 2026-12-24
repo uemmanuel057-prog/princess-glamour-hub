@@ -8,7 +8,7 @@ export const cartInputSchema = z
 const phone = z
   .string()
   .trim()
-  .regex(/^(\+?234|0)[789][01]\d{8}$/, "Enter a valid Nigerian phone number, e.g. 0901 816 6066")
+  .regex(/^(\+?234|0)[789][01]\d{8}$/, "Enter a valid Nigerian phone number, e.g. 0801 234 5678")
   .or(z.string().trim().regex(/^\+?\d{10,15}$/, "Enter a valid phone number"));
 
 export const checkoutSchema = z.object({

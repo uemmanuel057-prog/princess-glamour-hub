@@ -136,7 +136,7 @@ export function CheckoutForm({ methods, transferBank, signedIn, initial }: { met
             <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
               <TextInput label="Email" isRequired type="email" autoComplete="email" inputMode="email" value={form.email} onChange={set("email")} />
               <TextInput label="Full name" isRequired autoComplete="name" value={form.customerName} onChange={set("customerName")} />
-              <TextInput label="Phone (WhatsApp)" isRequired type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set("phone")} placeholder="0901 816 6066" />
+              <TextInput label="Phone (WhatsApp)" isRequired type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set("phone")} placeholder="0801 234 5678" />
             </Grid>
           </VStack>
         </Card>
