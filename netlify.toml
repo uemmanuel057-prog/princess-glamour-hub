@@ -5,6 +5,11 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# Netlify's Next.js runtime (turns the app into server functions). Uploaded deploys don't add it
+# automatically, so it's declared here; Netlify supplies the latest version.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # The database is Netlify Database (@netlify/database). Netlify applies the SQL files in
 # netlify/database/migrations before publishing each deploy. They mirror prisma/migrations:
 # when you add a Prisma migration, copy its folder there too. Never edit one already applied.
