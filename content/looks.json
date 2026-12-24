@@ -1,0 +1,91 @@
+{
+  "$comment": "Single source of truth for the homepage runway. Order = Look 01-06. photo = the real model cutout (1:2, transparent WebP/PNG) used as soon as the file exists in public/; placeholder = the drawn stand-in shown until then. Pins: at = [x, y] and crop = [x, y, width, height], fractions (0-1) of the image. product = the product's URL slug; price, sizes, colours and stock come live from the store. Check with: npm run looks:check",
+  "version": 1,
+  "frame": { "width": 600, "height": 1200 },
+  "looks": [
+    {
+      "id": "luxury-gown",
+      "title": "Luxury Gown",
+      "subtitle": "Red-carpet gold, finished with stacked bangles",
+      "skinTone": "deep espresso",
+      "modelAlt": "Model with deep espresso skin in a floor-length golden sequin gown, stacked gold bangles and a solitaire ring",
+      "photo": "/lookbook/photos/look-01-luxury-gown.webp",
+      "placeholder": "/lookbook/look-1.svg",
+      "pins": [
+        { "n": 1, "product": "golden-sequin-gown", "label": "Golden Sequin Gown", "at": [0.5, 0.65], "crop": [0.208, 0.2, 0.584, 0.742] },
+        { "n": 2, "product": "gold-bangle-stack", "label": "Gold Bangle Stack", "at": [0.318, 0.518], "crop": [0.25, 0.48, 0.14, 0.08] },
+        { "n": 3, "product": "rose-gold-solitaire-ring", "label": "Rose Gold Solitaire Ring", "at": [0.697, 0.557], "crop": [0.65, 0.525, 0.1, 0.065] }
+      ]
+    },
+    {
+      "id": "evening-accessories",
+      "title": "Evening Black Dress",
+      "subtitle": "Midnight satin, gold details",
+      "skinTone": "warm caramel",
+      "modelAlt": "Model with warm caramel skin in a midnight satin gown with a gold-stripe scarf and gold wristwatch",
+      "photo": "/lookbook/photos/look-02-evening-accessories.webp",
+      "placeholder": "/lookbook/look-2.svg",
+      "pins": [
+        { "n": 1, "product": "midnight-satin-gown", "label": "Midnight Satin Gown", "at": [0.5, 0.65], "crop": [0.208, 0.2, 0.584, 0.742] },
+        { "n": 2, "product": "gold-stripe-scarf", "label": "Gold Stripe Scarf", "at": [0.53, 0.275], "crop": [0.408, 0.2, 0.184, 0.167] },
+        { "n": 3, "product": "midnight-gold-watch", "label": "Midnight Gold Wristwatch", "at": [0.32, 0.519], "crop": [0.25, 0.48, 0.14, 0.08] }
+      ]
+    },
+    {
+      "id": "mens-tracksuit-polo",
+      "title": "Tracksuit & Cap",
+      "subtitle": "Menswear, black and gold",
+      "skinTone": "rich mahogany",
+      "modelAlt": "Model with rich mahogany skin in an ivory piqué polo, black-and-gold crown tracksuit and crown face cap",
+      "photo": "/lookbook/photos/look-03-mens-tracksuit-polo.webp",
+      "placeholder": "/lookbook/look-3.svg",
+      "pins": [
+        { "n": 1, "product": "royal-pique-polo", "label": "Royal Piqué Polo", "at": [0.5, 0.33], "crop": [0.3, 0.19, 0.4, 0.31] },
+        { "n": 2, "product": "golden-crown-tracksuit", "label": "Golden Crown Tracksuit Set", "at": [0.453, 0.683], "crop": [0.367, 0.454, 0.266, 0.471] },
+        { "n": 3, "product": "crown-face-cap", "label": "Crown Face Cap", "at": [0.5, 0.096], "crop": [0.4, 0.06, 0.24, 0.08] }
+      ]
+    },
+    {
+      "id": "handbag-trousers",
+      "title": "Tee & Tailored Trousers",
+      "subtitle": "Crown tee, sharp tailoring",
+      "skinTone": "medium olive",
+      "modelAlt": "Model with medium olive skin in a black crown logo tee and ivory tailored straight trousers",
+      "photo": "/lookbook/photos/look-04-handbag-trousers.webp",
+      "placeholder": "/lookbook/look-4.svg",
+      "pins": [
+        { "n": 1, "product": "crown-logo-tee", "label": "Crown Logo Tee", "at": [0.5, 0.32], "crop": [0.3, 0.19, 0.4, 0.31] },
+        { "n": 2, "product": "tailored-trousers", "label": "Tailored Straight Trousers", "at": [0.453, 0.683], "crop": [0.367, 0.454, 0.266, 0.471] }
+      ]
+    },
+    {
+      "id": "streetwear",
+      "title": "Hoodie, Joggers & Handbag",
+      "subtitle": "Streetwear with a golden crown",
+      "skinTone": "honey bronze",
+      "modelAlt": "Model with honey-bronze skin in a black crown hoodie, joggers, court sneakers and a structured dome handbag",
+      "photo": "/lookbook/photos/look-05-streetwear.webp",
+      "placeholder": "/lookbook/look-5.svg",
+      "pins": [
+        { "n": 1, "product": "signature-hoodie", "label": "Signature Hoodie", "at": [0.5, 0.35], "crop": [0.3, 0.19, 0.4, 0.31] },
+        { "n": 2, "product": "crown-joggers", "label": "Crown Joggers", "at": [0.453, 0.683], "crop": [0.367, 0.454, 0.266, 0.471] },
+        { "n": 3, "product": "crown-court-sneakers", "label": "Crown Court Sneakers", "at": [0.558, 0.914], "crop": [0.37, 0.88, 0.26, 0.07] },
+        { "n": 4, "product": "dome-handbag", "label": "Structured Dome Handbag", "at": [0.733, 0.613], "crop": [0.625, 0.5, 0.217, 0.15] }
+      ]
+    },
+    {
+      "id": "black-gold-drop",
+      "title": "Signature Black & Gold Drop",
+      "subtitle": "The full crown tracksuit",
+      "skinTone": "fair warm ivory",
+      "modelAlt": "Model with fair, warm ivory skin in the black crown track jacket, essential joggers and crown face cap",
+      "photo": "/lookbook/photos/look-06-black-gold-drop.webp",
+      "placeholder": "/lookbook/look-6.svg",
+      "pins": [
+        { "n": 1, "product": "crown-track-jacket", "label": "Crown Track Jacket", "at": [0.5, 0.35], "crop": [0.3, 0.19, 0.4, 0.31] },
+        { "n": 2, "product": "essential-joggers", "label": "Essential Joggers", "at": [0.453, 0.683], "crop": [0.367, 0.454, 0.266, 0.471] },
+        { "n": 3, "product": "crown-face-cap", "label": "Crown Face Cap", "at": [0.5, 0.096], "crop": [0.4, 0.06, 0.24, 0.08] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+// Princess Glamour Hub — database schema (PostgreSQL / Supabase)
+// Money is stored in kobo (integer, 1 NGN = 100 kobo) to avoid rounding errors.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Users & auth ─────────────────────────
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses Address[]
+  orders    Order[]
+  reviews   Review[]
+  cart      CartItem[]
+  wishlist  WishlistItem[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home")
+  fullName  String
+  phone     String
+  line1     String
+  city      String
+  state     String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ───────────────────────── Catalog ─────────────────────────
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Product {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  description  String
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id])
+  /// Base price in kobo. Variants may override.
+  price        Int
+  /// Original price in kobo when on sale (shown struck through).
+  compareAt    Int?
+  /// What the item costs the business in kobo (optional). Used for profit on the Finances page.
+  costPrice    Int?
+  images       String[]
+  status       ProductStatus @default(ACTIVE)
+  isFeatured   Boolean       @default(false)
+  isNew        Boolean       @default(false)
+  isBestSeller Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  variants Variant[]
+  reviews  Review[]
+  lookPins LookPin[]
+
+  @@index([categoryId, status])
+}
+
+model Variant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku       String  @unique
+  size      String?
+  color     String?
+  /// Overrides Product.price when set (kobo).
+  price     Int?
+  stock     Int     @default(0)
+  isActive  Boolean @default(true)
+
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+  movements  StockMovement[]
+
+  @@index([productId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  title     String?
+  body      String
+  /// True when the reviewer has a paid order containing this product.
+  verified  Boolean  @default(false)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([productId, userId])
+}
+
+// ───────────────────────── Cart & wishlist (signed-in sync) ─────────────────────────
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, variantId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+// ───────────────────────── Merchandising ─────────────────────────
+
+model Banner {
+  id        String   @id @default(cuid())
+  eyebrow   String?
+  title     String
+  subtitle  String?
+  image     String?
+  ctaLabel  String?
+  ctaHref   String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+model PromoCode {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  description String?
+  type        DiscountType
+  /// PERCENT: 1–100. FIXED: amount in kobo.
+  value       Int
+  minSubtotal Int          @default(0)
+  maxUses     Int?
+  usedCount   Int          @default(0)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+}
+
+model ShippingZone {
+  id        String   @id @default(cuid())
+  name      String
+  /// Nigerian state names covered by this zone.
+  states    String[]
+  fee       Int
+  etaDays   String
+  sortOrder Int      @default(0)
+}
+
+// ───────────────────────── Orders & payments ─────────────────────────
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PAYSTACK
+  MONIEPOINT
+  MONIEPOINT_TRANSFER
+}
+
+model Order {
+  id           String  @id @default(cuid())
+  /// Public, human-friendly reference used with payment providers, e.g. PGH-7K2M9Q.
+  reference    String  @unique
+  /// Secret part of the guest tracking link (/orders/<reference>?t=<accessToken>).
+  accessToken  String  @default(cuid())
+  userId       String?
+  user         User?   @relation(fields: [userId], references: [id])
+  email        String
+  customerName String
+  phone        String
+  addressLine  String
+  city         String
+  state        String
+  notes        String?
+  isReseller   Boolean @default(false)
+
+  subtotal    Int
+  discount    Int     @default(0)
+  shippingFee Int
+  total       Int
+  promoCode   String?
+
+  status         OrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod  PaymentMethod
+  /// Reference sent to the gateway for the latest attempt: the order reference, or <reference>-R<n> for retries
+  /// (Paystack and Monnify reject a reused reference).
+  paymentRef     String?
+  /// Provider-side id (Paystack id / Monnify transactionReference).
+  providerRef    String?
+  paidAt         DateTime?
+  /// Set when payment succeeded but stock was short; staff must resolve manually.
+  needsAttention Boolean       @default(false)
+  adminNote      String?
+  trackingInfo   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+  proofs PaymentProof[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String
+  variant      Variant @relation(fields: [variantId], references: [id])
+  productId    String
+  productName  String
+  variantLabel String?
+  sku          String
+  image        String?
+  unitPrice    Int
+  /// Cost per unit at the time of the order (kobo), copied from Product.costPrice.
+  unitCost     Int?
+  quantity     Int
+}
+
+/// Timeline entries shown on the order tracking page.
+model OrderEvent {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+/// Every webhook we accept is recorded once. The unique key makes retries harmless.
+model PaymentEvent {
+  id        String        @id @default(cuid())
+  provider  PaymentMethod
+  /// Provider event key: Paystack reference+event, Monnify transactionReference+eventType.
+  eventKey  String
+  reference String
+  payload   Json
+  createdAt DateTime      @default(now())
+
+  @@unique([provider, eventKey])
+}
+
+/// Bank-transfer receipts uploaded by customers (stored in the DB so no extra storage service is needed).
+model PaymentProof {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fileName   String
+  mimeType   String
+  data       Bytes
+  senderName String?
+  createdAt  DateTime @default(now())
+}
+
+// ───────────────────────── B2B ─────────────────────────
+
+model WholesaleInquiry {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  businessName String?
+  location     String
+  interests    String
+  budget       String?
+  message      String?
+  handled      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+enum StockReason {
+  RESTOCK // new stock received
+  SALE // sold (payment confirmed)
+  RETURN // customer return put back on the shelf
+  DAMAGED // damaged, lost or written off
+  CANCELLED // paid order cancelled, items back in stock
+  STOCKTAKE // count corrected to a physical stock-take
+  ADJUSTMENT // any other manual correction
+}
+
+/// Every change to a variant's stock, so the shop can see what moved, when, why and by whom.
+model StockMovement {
+  id         String      @id @default(cuid())
+  variantId  String
+  variant    Variant     @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  /// Positive = added, negative = removed.
+  delta      Int
+  stockAfter Int
+  reason     StockReason
+  note       String?
+  orderRef   String?
+  byName     String?
+  createdAt  DateTime    @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([createdAt])
+}
+
+/// Business costs (rent, logistics, adverts, salaries…) so Finances can show profit, not just sales.
+model Expense {
+  id        String   @id @default(cuid())
+  date      DateTime
+  category  String
+  /// kobo
+  amount    Int
+  note      String?
+  byName    String?
+  createdAt DateTime @default(now())
+
+  @@index([date])
+}
+
+// ───────────────────────── Lookbook ─────────────────────────
+
+/// One model on the homepage runway. Edited in Admin → Lookbook.
+model Look {
+  id        String    @id @default(cuid())
+  title     String
+  subtitle  String    @default("")
+  /// Description of the photo for screen readers.
+  modelAlt  String    @default("")
+  /// Full-length cutout (transparent WebP, 1:2), stored in the DB like receipts so no storage service is needed.
+  photo     Bytes?
+  width     Int       @default(600)
+  height    Int       @default(1200)
+  sortOrder Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  pins      LookPin[]
+
+  @@index([isActive, sortOrder])
+}
+
+/// A numbered pin on a look, pointing at a product. Positions are fractions (0-1) of the photo.
+model LookPin {
+  id        String   @id @default(cuid())
+  lookId    String
+  look      Look     @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  n         Int
+  label     String
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  x         Float
+  y         Float
+  cropX     Float
+  cropY     Float
+  cropW     Float
+  cropH     Float
+
+  @@index([lookId])
+}

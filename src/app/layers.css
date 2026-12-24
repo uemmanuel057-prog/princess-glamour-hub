@@ -1,0 +1,3 @@
+/* Cascade-layer order for Tailwind v4 + Astryx. Imported first in the root layout,
+   because Next.js hoists CSS @imports above inline rules. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
