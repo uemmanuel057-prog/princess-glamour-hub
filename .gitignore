@@ -46,3 +46,6 @@ next-env.d.ts
 
 # netlify
 .netlify
+
+# admin account migration: holds a password hash, deployed from this PC only
+/netlify/database/migrations/20261224050000_admin_account/

@@ -6,8 +6,10 @@ import { PrismaClient } from "@/generated/prisma/client";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createClient() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error("DATABASE_URL is not set");
+  // DATABASE_URL locally; on Netlify, Netlify Database provides NETLIFY_DB_URL.
+  // Without either, fail on the first query rather than at import, so `next build` still works.
+  const connectionString =
+    process.env.DATABASE_URL || process.env.NETLIFY_DB_URL || "postgresql://database-url-not-set.invalid/none";
   const adapter = new PrismaPg({
     connectionString,
     // Local `prisma dev` accepts one connection at a time: set DATABASE_POOL_MAX=1 there.
